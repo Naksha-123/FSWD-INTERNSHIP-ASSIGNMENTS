@@ -1,0 +1,530 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard - React App</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #00b4db, #0083b0);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #root {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #0083b0;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error Animation */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .error-shake {
+            animation: shake 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // OpenWeatherMap API configuration
+        // Note: In production, never expose API keys in frontend code
+        // Use environment variables or backend proxy instead
+        const API_KEY = 'bd5e378503939ddaee76f12ad7a97608'; // Public test key - limited usage
+        const BASE_URL = 'https://api.openweathermap.org/data/2.5/weather';
+
+        // Custom hook for weather data fetching
+        function useWeather() {
+            const [weatherData, setWeatherData] = React.useState(null);
+            const [loading, setLoading] = React.useState(false);
+            const [error, setError] = React.useState(null);
+            const [searchHistory, setSearchHistory] = React.useState([]);
+
+            const fetchWeather = async (city) => {
+                if (!city.trim()) {
+                    setError('Please enter a city name');
+                    return;
+                }
+
+                setLoading(true);
+                setError(null);
+                
+                try {
+                    const response = await fetch(
+                        `${BASE_URL}?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric`
+                    );
+
+                    if (!response.ok) {
+                        if (response.status === 404) {
+                            throw new Error('City not found. Please check the name and try again.');
+                        } else if (response.status === 401) {
+                            throw new Error('API key error. Please check your API key.');
+                        } else {
+                            throw new Error('Failed to fetch weather data. Please try again.');
+                        }
+                    }
+
+                    const data = await response.json();
+                    
+                    // Add to search history
+                    setSearchHistory(prev => {
+                        const newEntry = {
+                            city: data.name,
+                            country: data.sys.country,
+                            time: new Date().toLocaleTimeString(),
+                            temp: Math.round(data.main.temp)
+                        };
+                        // Keep last 5 unique searches
+                        const filtered = prev.filter(item => item.city !== data.name);
+                        return [newEntry, ...filtered].slice(0, 5);
+                    });
+
+                    setWeatherData(data);
+                } catch (err) {
+                    setError(err.message);
+                    setWeatherData(null);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return { weatherData, loading, error, searchHistory, fetchWeather };
+        }
+
+        // Weather Display Component
+        function WeatherDisplay({ data }) {
+            if (!data) return null;
+
+            const weather = data.weather[0];
+            const main = data.main;
+            const wind = data.wind;
+            const sys = data.sys;
+
+            // Get weather icon URL
+            const iconUrl = `https://openweathermap.org/img/wn/${weather.icon}@4x.png`;
+
+            // Determine background color based on temperature
+            const getTempColor = (temp) => {
+                if (temp < 10) return '#3498db'; // Cold - blue
+                if (temp < 20) return '#2ecc71'; // Cool - green
+                if (temp < 30) return '#f1c40f'; // Warm - yellow
+                return '#e74c3c'; // Hot - red
+            };
+
+            const tempColor = getTempColor(main.temp);
+
+            return (
+                <div style={{
+                    backgroundColor: 'white',
+                    borderRadius: '20px',
+                    padding: '30px',
+                    boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+                    marginTop: '20px',
+                    borderLeft: `5px solid ${tempColor}`,
+                    transition: 'all 0.3s ease'
+                }}>
+                    {/* Location Header */}
+                    <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        marginBottom: '20px'
+                    }}>
+                        <div>
+                            <h2 style={{ 
+                                fontSize: '2rem', 
+                                color: '#2c3e50',
+                                marginBottom: '5px'
+                            }}>
+                                {data.name}, {sys.country}
+                            </h2>
+                            <p style={{ color: '#7f8c8d' }}>
+                                {new Date().toLocaleDateString('en-US', { 
+                                    weekday: 'long', 
+                                    year: 'numeric', 
+                                    month: 'long', 
+                                    day: 'numeric' 
+                                })}
+                            </p>
+                        </div>
+                        <div style={{
+                            backgroundColor: tempColor,
+                            color: 'white',
+                            padding: '10px 20px',
+                            borderRadius: '50px',
+                            fontWeight: 'bold'
+                        }}>
+                            {weather.main}
+                        </div>
+                    </div>
+
+                    {/* Main Weather Info */}
+                    <div style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        marginBottom: '30px'
+                    }}>
+                        <div style={{ textAlign: 'center' }}>
+                            <img 
+                                src={iconUrl} 
+                                alt={weather.description}
+                                style={{ width: '100px', height: '100px' }}
+                            />
+                            <p style={{ 
+                                textTransform: 'capitalize',
+                                color: '#34495e',
+                                fontSize: '1.1rem'
+                            }}>
+                                {weather.description}
+                            </p>
+                        </div>
+                        <div style={{ textAlign: 'center' }}>
+                            <div style={{
+                                fontSize: '4rem',
+                                fontWeight: 'bold',
+                                color: tempColor,
+                                lineHeight: 1
+                            }}>
+                                {Math.round(main.temp)}°C
+                            </div>
+                            <p style={{ color: '#7f8c8d' }}>
+                                Feels like {Math.round(main.feels_like)}°C
+                            </p>
+                        </div>
+                    </div>
+
+                    {/* Weather Details Grid */}
+                    <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(3, 1fr)',
+                        gap: '15px',
+                        marginTop: '20px'
+                    }}>
+                        <DetailCard 
+                            icon="💧" 
+                            label="Humidity" 
+                            value={`${main.humidity}%`} 
+                        />
+                        <DetailCard 
+                            icon="🌬️" 
+                            label="Wind Speed" 
+                            value={`${wind.speed} m/s`} 
+                        />
+                        <DetailCard 
+                            icon="📊" 
+                            label="Pressure" 
+                            value={`${main.pressure} hPa`} 
+                        />
+                        <DetailCard 
+                            icon="⬆️" 
+                            label="Max Temp" 
+                            value={`${Math.round(main.temp_max)}°C`} 
+                        />
+                        <DetailCard 
+                            icon="⬇️" 
+                            label="Min Temp" 
+                            value={`${Math.round(main.temp_min)}°C`} 
+                        />
+                        <DetailCard 
+                            icon="👁️" 
+                            label="Visibility" 
+                            value={`${(data.visibility / 1000).toFixed(1)} km`} 
+                        />
+                    </div>
+                </div>
+            );
+        }
+
+        // Detail Card Component
+        function DetailCard({ icon, label, value }) {
+            return (
+                <div style={{
+                    backgroundColor: '#f8f9fa',
+                    padding: '15px',
+                    borderRadius: '10px',
+                    textAlign: 'center',
+                    transition: 'transform 0.2s ease',
+                    cursor: 'default'
+                }}
+                onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.05)'}
+                onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
+                >
+                    <div style={{ fontSize: '1.5rem', marginBottom: '5px' }}>{icon}</div>
+                    <div style={{ fontSize: '0.9rem', color: '#7f8c8d', marginBottom: '5px' }}>
+                        {label}
+                    </div>
+                    <div style={{ fontWeight: 'bold', color: '#2c3e50' }}>{value}</div>
+                </div>
+            );
+        }
+
+        // Search History Component
+        function SearchHistory({ history, onSelect }) {
+            if (history.length === 0) return null;
+
+            return (
+                <div style={{
+                    marginTop: '20px',
+                    padding: '15px',
+                    backgroundColor: 'rgba(255,255,255,0.1)',
+                    borderRadius: '10px',
+                    backdropFilter: 'blur(10px)'
+                }}>
+                    <h3 style={{ 
+                        color: 'white', 
+                        marginBottom: '10px',
+                        fontSize: '1rem',
+                        opacity: 0.9
+                    }}>
+                        Recent Searches:
+                    </h3>
+                    <div style={{
+                        display: 'flex',
+                        gap: '10px',
+                        flexWrap: 'wrap'
+                    }}>
+                        {history.map((item, index) => (
+                            <button
+                                key={index}
+                                onClick={() => onSelect(item.city)}
+                                style={{
+                                    backgroundColor: 'rgba(255,255,255,0.2)',
+                                    border: '1px solid rgba(255,255,255,0.3)',
+                                    color: 'white',
+                                    padding: '8px 15px',
+                                    borderRadius: '50px',
+                                    cursor: 'pointer',
+                                    fontSize: '0.9rem',
+                                    transition: 'all 0.2s ease',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: '5px'
+                                }}
+                                onMouseEnter={(e) => {
+                                    e.target.style.backgroundColor = 'rgba(255,255,255,0.3)';
+                                    e.target.style.transform = 'scale(1.05)';
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.target.style.backgroundColor = 'rgba(255,255,255,0.2)';
+                                    e.target.style.transform = 'scale(1)';
+                                }}
+                            >
+                                <span>{item.city}</span>
+                                <span style={{ fontSize: '0.8rem', opacity: 0.7 }}>
+                                    {item.temp}°C
+                                </span>
+                            </button>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // Main App Component
+        function App() {
+            const [searchInput, setSearchInput] = React.useState('');
+            const { weatherData, loading, error, searchHistory, fetchWeather } = useWeather();
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                fetchWeather(searchInput);
+            };
+
+            const handleHistorySelect = (city) => {
+                setSearchInput(city);
+                fetchWeather(city);
+            };
+
+            return (
+                <div style={{
+                    backgroundColor: 'rgba(255,255,255,0.1)',
+                    backdropFilter: 'blur(10px)',
+                    borderRadius: '30px',
+                    padding: '30px',
+                    boxShadow: '0 30px 60px rgba(0,0,0,0.3)'
+                }}>
+                    <h1 style={{
+                        textAlign: 'center',
+                        color: 'white',
+                        fontSize: '2.5rem',
+                        marginBottom: '10px',
+                        textShadow: '2px 2px 4px rgba(0,0,0,0.2)'
+                    }}>
+                        🌤️ Weather Dashboard
+                    </h1>
+                    <p style={{
+                        textAlign: 'center',
+                        color: 'rgba(255,255,255,0.9)',
+                        marginBottom: '30px'
+                    }}>
+                        Get real-time weather information for any city
+                    </p>
+
+                    {/* Search Form */}
+                    <form onSubmit={handleSubmit} style={{ marginBottom: '20px' }}>
+                        <div style={{
+                            display: 'flex',
+                            gap: '10px'
+                        }}>
+                            <input
+                                type="text"
+                                value={searchInput}
+                                onChange={(e) => setSearchInput(e.target.value)}
+                                placeholder="Enter city name (e.g., London, Tokyo, New York)"
+                                style={{
+                                    flex: 1,
+                                    padding: '15px 20px',
+                                    border: 'none',
+                                    borderRadius: '50px',
+                                    fontSize: '1rem',
+                                    outline: 'none',
+                                    boxShadow: '0 5px 15px rgba(0,0,0,0.1)'
+                                }}
+                            />
+                            <button
+                                type="submit"
+                                disabled={loading}
+                                style={{
+                                    padding: '15px 30px',
+                                    background: 'linear-gradient(135deg, #667eea, #764ba2)',
+                                    color: 'white',
+                                    border: 'none',
+                                    borderRadius: '50px',
+                                    fontSize: '1rem',
+                                    fontWeight: '600',
+                                    cursor: loading ? 'not-allowed' : 'pointer',
+                                    opacity: loading ? 0.7 : 1,
+                                    transition: 'all 0.3s ease',
+                                    boxShadow: '0 5px 15px rgba(0,0,0,0.2)'
+                                }}
+                                onMouseEnter={(e) => {
+                                    if (!loading) {
+                                        e.target.style.transform = 'scale(1.05)';
+                                    }
+                                }}
+                                onMouseLeave={(e) => {
+                                    e.target.style.transform = 'scale(1)';
+                                }}
+                            >
+                                {loading ? 'Searching...' : 'Search 🔍'}
+                            </button>
+                        </div>
+                    </form>
+
+                    {/* Loading State */}
+                    {loading && (
+                        <div style={{ textAlign: 'center', padding: '40px' }}>
+                            <div className="spinner"></div>
+                            <p style={{ color: 'white', marginTop: '15px' }}>
+                                Fetching weather data...
+                            </p>
+                        </div>
+                    )}
+
+                    {/* Error State */}
+                    {error && !loading && (
+                        <div className="error-shake" style={{
+                            backgroundColor: '#fee',
+                            color: '#c00',
+                            padding: '15px 20px',
+                            borderRadius: '10px',
+                            marginBottom: '20px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            border: '1px solid #fcc'
+                        }}>
+                            <span style={{ fontSize: '1.5rem' }}>⚠️</span>
+                            <div>
+                                <strong>Error:</strong> {error}
+                                <button
+                                    onClick={() => fetchWeather(searchInput)}
+                                    style={{
+                                        marginLeft: '15px',
+                                        padding: '5px 15px',
+                                        background: '#c00',
+                                        color: 'white',
+                                        border: 'none',
+                                        borderRadius: '5px',
+                                        cursor: 'pointer',
+                                        fontSize: '0.9rem'
+                                    }}
+                                >
+                                    Retry
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Search History */}
+                    <SearchHistory history={searchHistory} onSelect={handleHistorySelect} />
+
+                    {/* Weather Display */}
+                    {weatherData && !loading && !error && (
+                        <WeatherDisplay data={weatherData} />
+                    )}
+
+                    {/* Initial State */}
+                    {!weatherData && !loading && !error && (
+                        <div style={{
+                            textAlign: 'center',
+                            padding: '40px',
+                            color: 'white'
+                        }}>
+                            <div style={{ fontSize: '4rem', marginBottom: '20px' }}>
+                                🌍
+                            </div>
+                            <h3 style={{ marginBottom: '10px' }}>
+                                Welcome to Weather Dashboard!
+                            </h3>
+                            <p style={{ opacity: 0.8 }}>
+                                Enter a city name above to get started
+                            </p>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

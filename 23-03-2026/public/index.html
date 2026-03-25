@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hello Server - Home</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav>
+        <ul>
+            <li><a href="/">Home</a></li>
+            <li><a href="/about">About</a></li>
+            <li><a href="/contact">Contact</a></li>
+        </ul>
+    </nav>
+    
+    <div class="container">
+        <h1>🏠 Welcome to Hello Server!</h1>
+        <p>This is the home page of our Node.js application.</p>
+        
+        <div class="card">
+            <h2>API Endpoints:</h2>
+            <ul>
+                <li><a href="/api/home" target="_blank">/api/home</a> - Home API endpoint</li>
+                <li><a href="/api/about" target="_blank">/api/about</a> - About API endpoint</li>
+                <li><a href="/api/contact" target="_blank">/api/contact</a> - Contact API endpoint</li>
+            </ul>
+        </div>
+        
+        <div class="message-box">
+            <h3>Server Response:</h3>
+            <pre id="response">Click a button to fetch data...</pre>
+            <button onclick="fetchAPI('/api/home')">Fetch Home Message</button>
+            <button onclick="fetchAPI('/api/about')">Fetch About Message</button>
+            <button onclick="fetchAPI('/api/contact')">Fetch Contact Message</button>
+        </div>
+    </div>
+    
+    <script src="/js/main.js"></script>
+</body>
+</html>

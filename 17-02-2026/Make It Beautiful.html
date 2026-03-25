@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Profile - Styled</title>
+    <style>
+        /* 1. GLOBAL STYLES (Fonts and Colors) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5; /* Light grey background */
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 40px 20px;
+        }
+
+        /* 2. CONTAINER (Centering and Spacing) */
+        .profile-card {
+            max-width: 700px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px; /* Rounded corners */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); /* Soft shadow */
+            border-top: 8px solid #2c3e50; /* Top accent border */
+        }
+
+        /* 3. TYPOGRAPHY (Headings) */
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 2.5em;
+        }
+
+        h2 {
+            color: #3498db; /* Professional blue */
+            font-weight: 400;
+            margin-top: 0;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        /* 4. IMAGES (Borders and Shapes) */
+        .profile-img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            border: 4px solid #3498db;
+            object-fit: cover;
+            margin-bottom: 20px;
+        }
+
+        /* 5. LINKS (Styling States) */
+        a {
+            color: #3498db;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+        }
+
+        a:hover {
+            color: #2c3e50;
+            text-decoration: underline;
+        }
+
+        /* 6. LISTS (Custom Spacing) */
+        ul {
+            background: #f9f9f9;
+            padding: 20px 40px;
+            border-radius: 8px;
+            list-style-type: square;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .contact-section {
+            margin-top: 30px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="profile-card">
+        <img src="https://via.placeholder.com/150" alt="Naksha R" class="profile-img">
+
+        <h1>Naksha R</h1>
+        <h2>Computer Science Student</h2>
+
+        <p>Specializing in <strong>IoT, Cybersecurity, and Blockchain</strong>. I enjoy building secure, scalable solutions for real-world problems.</p>
+
+        <h3>Technical Expertise</h3>
+        <ul>
+            <li>Languages: Python, C++, JavaScript</li>
+            <li>Web: HTML5, CSS3, React.js</li>
+            <li>Security: Cryptography, Steganography</li>
+        </ul>
+
+        <div class="contact-section">
+            <p>Let's connect: 
+                <a href="https://www.linkedin.com/in/naksha-r">LinkedIn</a> | 
+                <a href="mailto:nakshagowda20@gmail.com">Email Me</a>
+            </p>
+        </div>
+    </div>
+
+</body>
+</html>

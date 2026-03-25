@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Form Validation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(19, 78, 94, 0.3);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #134e5e;
+            margin-bottom: 30px;
+            font-size: 32px;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        h2:after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);
+            border-radius: 2px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e8f0fe;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background-color: #f8fafc;
+            color: #1a2634;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #71b280;
+            background-color: white;
+            box-shadow: 0 5px 15px rgba(113, 178, 128, 0.2);
+        }
+
+        input.error {
+            border-color: #e74c3c;
+            background-color: #fff5f5;
+        }
+
+        input.success {
+            border-color: #71b280;
+            background-color: #f0f9f0;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 13px;
+            margin-top: 8px;
+            min-height: 20px;
+            display: block;
+            animation: slideIn 0.3s ease;
+            font-weight: 500;
+            padding-left: 5px;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 10px;
+            box-shadow: 0 10px 20px rgba(19, 78, 94, 0.2);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(19, 78, 94, 0.3);
+            background: linear-gradient(135deg, #0f3e4b 0%, #5e9e6c 100%);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 25px;
+            text-align: center;
+            font-weight: 600;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 10px 20px rgba(19, 78, 94, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .password-requirements {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 8px;
+            padding-left: 5px;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .password-requirements:before {
+            content: 'ℹ️';
+            font-size: 12px;
+            opacity: 0.7;
+        }
+
+        /* Add some decorative elements */
+        .form-group:before {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 0;
+            background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);
+            border-radius: 3px;
+            transition: height 0.3s ease;
+        }
+
+        .form-group:focus-within:before {
+            height: 40px;
+        }
+
+        /* Style placeholders */
+        input::placeholder {
+            color: #a0b3c6;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        /* Responsive design */
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h2 {
+                font-size: 28px;
+            }
+            
+            button {
+                padding: 14px;
+                font-size: 16px;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #e8f0fe;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #134e5e 0%, #71b280 100%);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #134e5e;
+        }
+
+        /* Additional hover effects */
+        input:hover {
+            border-color: #71b280;
+            background-color: white;
+        }
+
+        .form-group label {
+            transition: color 0.3s ease;
+        }
+
+        .form-group:focus-within label {
+            color: #134e5e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Create Account</h2>
+        
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" placeholder="e.g., John Smith" autocomplete="off">
+                <span id="nameError" class="error-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" placeholder="e.g., john@example.com" autocomplete="off">
+                <span id="emailError" class="error-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" placeholder="Create a strong password">
+                <div class="password-requirements">Minimum 6 characters required</div>
+                <span id="passwordError" class="error-message"></span>
+            </div>
+
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" placeholder="Re-enter your password">
+                <span id="confirmPasswordError" class="error-message"></span>
+            </div>
+
+            <button type="submit">Register Now</button>
+        </form>
+
+        <div id="successMessage" class="success-message" style="display: none;"></div>
+    </div>
+
+    <script>
+        // Get form elements
+        const form = document.getElementById('registrationForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+
+        // Get error message elements
+        const nameError = document.getElementById('nameError');
+        const emailError = document.getElementById('emailError');
+        const passwordError = document.getElementById('passwordError');
+        const confirmPasswordError = document.getElementById('confirmPasswordError');
+        const successMessage = document.getElementById('successMessage');
+
+        // Function to validate name
+        function validateName() {
+            const name = nameInput.value.trim();
+            
+            if (name === '') {
+                nameError.textContent = '⚠️ Name cannot be empty';
+                nameInput.classList.add('error');
+                nameInput.classList.remove('success');
+                return false;
+            } else {
+                nameError.textContent = '✓ Valid name';
+                nameError.style.color = '#71b280';
+                nameInput.classList.remove('error');
+                nameInput.classList.add('success');
+                return true;
+            }
+        }
+
+        // Function to validate email
+        function validateEmail() {
+            const email = emailInput.value.trim();
+            
+            if (email === '') {
+                emailError.textContent = '⚠️ Email cannot be empty';
+                emailError.style.color = '#e74c3c';
+                emailInput.classList.add('error');
+                emailInput.classList.remove('success');
+                return false;
+            } else if (!email.includes('@')) {
+                emailError.textContent = '⚠️ Email must contain @ symbol';
+                emailError.style.color = '#e74c3c';
+                emailInput.classList.add('error');
+                emailInput.classList.remove('success');
+                return false;
+            } else {
+                emailError.textContent = '✓ Valid email format';
+                emailError.style.color = '#71b280';
+                emailInput.classList.remove('error');
+                emailInput.classList.add('success');
+                return true;
+            }
+        }
+
+        // Function to validate password
+        function validatePassword() {
+            const password = passwordInput.value;
+            
+            if (password === '') {
+                passwordError.textContent = '⚠️ Password cannot be empty';
+                passwordError.style.color = '#e74c3c';
+                passwordInput.classList.add('error');
+                passwordInput.classList.remove('success');
+                return false;
+            } else if (password.length < 6) {
+                passwordError.textContent = '⚠️ Password must be at least 6 characters';
+                passwordError.style.color = '#e74c3c';
+                passwordInput.classList.add('error');
+                passwordInput.classList.remove('success');
+                return false;
+            } else {
+                passwordError.textContent = '✓ Strong enough password';
+                passwordError.style.color = '#71b280';
+                passwordInput.classList.remove('error');
+                passwordInput.classList.add('success');
+                return true;
+            }
+        }
+
+        // Function to validate confirm password
+        function validateConfirmPassword() {
+            const password = passwordInput.value;
+            const confirmPassword = confirmPasswordInput.value;
+            
+            if (confirmPassword === '') {
+                confirmPasswordError.textContent = '⚠️ Please confirm your password';
+                confirmPasswordError.style.color = '#e74c3c';
+                confirmPasswordInput.classList.add('error');
+                confirmPasswordInput.classList.remove('success');
+                return false;
+            } else if (password !== confirmPassword) {
+                confirmPasswordError.textContent = '⚠️ Passwords do not match';
+                confirmPasswordError.style.color = '#e74c3c';
+                confirmPasswordInput.classList.add('error');
+                confirmPasswordInput.classList.remove('success');
+                return false;
+            } else {
+                confirmPasswordError.textContent = '✓ Passwords match';
+                confirmPasswordError.style.color = '#71b280';
+                confirmPasswordInput.classList.remove('error');
+                confirmPasswordInput.classList.add('success');
+                return true;
+            }
+        }
+
+        // Function to validate entire form
+        function validateForm() {
+            const isNameValid = validateName();
+            const isEmailValid = validateEmail();
+            const isPasswordValid = validatePassword();
+            const isConfirmPasswordValid = validateConfirmPassword();
+
+            return isNameValid && isEmailValid && isPasswordValid && isConfirmPasswordValid;
+        }
+
+        // Add event listeners for real-time validation
+        nameInput.addEventListener('input', validateName);
+        emailInput.addEventListener('input', validateEmail);
+        passwordInput.addEventListener('input', function() {
+            validatePassword();
+            // Also validate confirm password when password changes
+            if (confirmPasswordInput.value !== '') {
+                validateConfirmPassword();
+            }
+        });
+        confirmPasswordInput.addEventListener('input', validateConfirmPassword);
+
+        // Handle form submission
+        form.addEventListener('submit', function(event) {
+            event.preventDefault(); // Prevent form from submitting normally
+
+            // Validate all fields
+            if (validateForm()) {
+                // If validation passes, show success message
+                successMessage.textContent = '✨ Welcome, ' + nameInput.value.trim() + '! Your account has been created successfully.';
+                successMessage.style.display = 'block';
+                
+                // Clear the form
+                form.reset();
+                
+                // Remove success styling from inputs
+                const inputs = document.querySelectorAll('input');
+                inputs.forEach(input => {
+                    input.classList.remove('success');
+                });
+
+                // Clear all success messages
+                nameError.textContent = '';
+                emailError.textContent = '';
+                passwordError.textContent = '';
+                confirmPasswordError.textContent = '';
+
+                // Hide success message after 5 seconds
+                setTimeout(function() {
+                    successMessage.style.display = 'none';
+                }, 5000);
+            } else {
+                // If validation fails, hide success message
+                successMessage.style.display = 'none';
+            }
+        });
+
+        // Add blur event listeners to validate when user leaves a field
+        nameInput.addEventListener('blur', validateName);
+        emailInput.addEventListener('blur', validateEmail);
+        passwordInput.addEventListener('blur', validatePassword);
+        confirmPasswordInput.addEventListener('blur', validateConfirmPassword);
+    </script>
+</body>
+</html>

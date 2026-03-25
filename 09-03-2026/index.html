@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Tracker - React App</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        #root {
+            width: 100%;
+            max-width: 900px;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Mood Card Component
+        function MoodCard({ mood, isSelected, onSelect }) {
+            const cardStyle = {
+                backgroundColor: mood.bgColor,
+                border: isSelected ? `4px solid ${mood.color}` : '2px solid #e0e0e0',
+                borderRadius: '15px',
+                padding: '20px',
+                textAlign: 'center',
+                cursor: 'pointer',
+                transition: 'all 0.3s ease',
+                transform: isSelected ? 'scale(1.05)' : 'scale(1)',
+                boxShadow: isSelected ? `0 10px 20px rgba(0,0,0,0.2)` : '0 5px 10px rgba(0,0,0,0.1)',
+                flex: '1',
+                minWidth: '100px'
+            };
+
+            return (
+                <div style={cardStyle} onClick={() => onSelect(mood.id)}>
+                    <div style={{ fontSize: '3rem', marginBottom: '10px' }}>
+                        {mood.emoji}
+                    </div>
+                    <h3 style={{ 
+                        color: mood.color, 
+                        textTransform: 'capitalize',
+                        fontSize: '1.2rem'
+                    }}>
+                        {mood.name}
+                    </h3>
+                </div>
+            );
+        }
+
+        // Mood Display Component
+        function MoodDisplay({ currentMood, moods }) {
+            const mood = moods[currentMood] || moods.neutral;
+            
+            const containerStyle = {
+                backgroundColor: mood.bgColor,
+                borderRadius: '20px',
+                padding: '30px',
+                marginTop: '30px',
+                textAlign: 'center',
+                borderLeft: `5px solid ${mood.color}`,
+                transition: 'all 0.5s ease'
+            };
+
+            return (
+                <div style={containerStyle}>
+                    <div style={{ fontSize: '6rem', marginBottom: '20px' }}>
+                        {mood.emoji}
+                    </div>
+                    <h2 style={{ 
+                        color: mood.color, 
+                        fontSize: '2.5rem',
+                        marginBottom: '15px',
+                        textTransform: 'capitalize'
+                    }}>
+                        You're feeling {currentMood}
+                    </h2>
+                    <p style={{ 
+                        fontSize: '1.2rem', 
+                        color: '#4a5568',
+                        marginBottom: '10px',
+                        fontStyle: 'italic'
+                    }}>
+                        "{mood.message}"
+                    </p>
+                    <p style={{ 
+                        fontSize: '1rem', 
+                        color: '#718096',
+                        marginTop: '15px'
+                    }}>
+                        {mood.quote}
+                    </p>
+                </div>
+            );
+        }
+
+        // Mood History Component
+        function MoodHistory({ history }) {
+            if (history.length === 0) return null;
+
+            return (
+                <div style={{
+                    marginTop: '30px',
+                    padding: '20px',
+                    backgroundColor: 'white',
+                    borderRadius: '15px',
+                    boxShadow: '0 5px 15px rgba(0,0,0,0.1)'
+                }}>
+                    <h3 style={{ 
+                        color: '#4a5568', 
+                        marginBottom: '15px',
+                        fontSize: '1.3rem'
+                    }}>
+                        📊 Recent Moods
+                    </h3>
+                    <div style={{
+                        display: 'flex',
+                        gap: '15px',
+                        flexWrap: 'wrap'
+                    }}>
+                        {history.map((entry, index) => (
+                            <div key={index} style={{
+                                backgroundColor: '#f7fafc',
+                                padding: '10px 15px',
+                                borderRadius: '10px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '10px',
+                                border: '1px solid #e2e8f0'
+                            }}>
+                                <span style={{ fontSize: '1.5rem' }}>
+                                    {entry.emoji}
+                                </span>
+                                <div>
+                                    <div style={{ 
+                                        fontSize: '0.9rem', 
+                                        fontWeight: '600',
+                                        color: '#2d3748'
+                                    }}>
+                                        {entry.mood}
+                                    </div>
+                                    <div style={{ 
+                                        fontSize: '0.8rem', 
+                                        color: '#718096'
+                                    }}>
+                                        {entry.time}
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+        // Main App Component
+        function App() {
+            // State for current mood
+            const [currentMood, setCurrentMood] = React.useState('neutral');
+            
+            // State for mood history
+            const [moodHistory, setMoodHistory] = React.useState([]);
+
+            // Mood data
+            const moods = {
+                happy: {
+                    id: 'happy',
+                    name: 'Happy',
+                    emoji: '😊',
+                    color: '#f1c40f',
+                    bgColor: '#fff9e6',
+                    message: 'Spread the joy! Your happiness is contagious!',
+                    quote: 'Happiness is not something ready-made. It comes from your own actions.'
+                },
+                sad: {
+                    id: 'sad',
+                    name: 'Sad',
+                    emoji: '😢',
+                    color: '#3498db',
+                    bgColor: '#e8f4fd',
+                    message: 'It\'s okay to feel sad sometimes. Tomorrow is a new day!',
+                    quote: 'Tears come from the heart and not from the brain.'
+                },
+                excited: {
+                    id: 'excited',
+                    name: 'Excited',
+                    emoji: '🎉',
+                    color: '#e74c3c',
+                    bgColor: '#fee7e5',
+                    message: 'Your energy is contagious! Embrace the excitement!',
+                    quote: 'Excitement is the adrenaline of success.'
+                },
+                calm: {
+                    id: 'calm',
+                    name: 'Calm',
+                    emoji: '😌',
+                    color: '#2ecc71',
+                    bgColor: '#e3f9ed',
+                    message: 'Peace begins with a smile. Stay centered!',
+                    quote: 'Calmness is the cradle of power.'
+                },
+                angry: {
+                    id: 'angry',
+                    name: 'Angry',
+                    emoji: '😠',
+                    color: '#e67e22',
+                    bgColor: '#fff0e0',
+                    message: 'Take a deep breath... This feeling will pass.',
+                    quote: 'For every minute you are angry you lose sixty seconds of happiness.'
+                },
+                loved: {
+                    id: 'loved',
+                    name: 'Loved',
+                    emoji: '🥰',
+                    color: '#e84393',
+                    bgColor: '#fce4f0',
+                    message: 'Love makes the world go round! Share the love!',
+                    quote: 'Being deeply loved by someone gives you strength.'
+                },
+                tired: {
+                    id: 'tired',
+                    name: 'Tired',
+                    emoji: '😴',
+                    color: '#6c5ce7',
+                    bgColor: '#f0ebff',
+                    message: 'Rest is not a waste of time. Recharge!',
+                    quote: 'Sometimes the most productive thing you can do is rest.'
+                },
+                neutral: {
+                    id: 'neutral',
+                    name: 'Neutral',
+                    emoji: '😐',
+                    color: '#95a5a6',
+                    bgColor: '#f5f5f5',
+                    message: 'How are you feeling today?',
+                    quote: 'Every moment is a fresh beginning.'
+                }
+            };
+
+            // Handle mood selection
+            const handleMoodSelect = (moodId) => {
+                setCurrentMood(moodId);
+                
+                // Add to history
+                const newEntry = {
+                    mood: moods[moodId].name,
+                    emoji: moods[moodId].emoji,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                };
+                
+                setMoodHistory(prev => [newEntry, ...prev].slice(0, 5));
+            };
+
+            return (
+                <div style={{
+                    backgroundColor: 'white',
+                    borderRadius: '30px',
+                    padding: '40px',
+                    boxShadow: '0 30px 60px rgba(0,0,0,0.3)'
+                }}>
+                    <h1 style={{
+                        textAlign: 'center',
+                        color: '#2d3748',
+                        fontSize: '2.5rem',
+                        marginBottom: '10px'
+                    }}>
+                        🌟 Mood Tracker
+                    </h1>
+                    <p style={{
+                        textAlign: 'center',
+                        color: '#718096',
+                        marginBottom: '30px',
+                        fontSize: '1.1rem'
+                    }}>
+                        How are you feeling right now? Select your mood!
+                    </p>
+
+                    {/* Mood Selection Grid */}
+                    <div style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
+                        gap: '15px',
+                        marginBottom: '20px'
+                    }}>
+                        {Object.values(moods).map(mood => (
+                            <MoodCard
+                                key={mood.id}
+                                mood={mood}
+                                isSelected={currentMood === mood.id}
+                                onSelect={handleMoodSelect}
+                            />
+                        ))}
+                    </div>
+
+                    {/* Current Mood Display */}
+                    <MoodDisplay currentMood={currentMood} moods={moods} />
+
+                    {/* Mood History */}
+                    <MoodHistory history={moodHistory} />
+
+                    {/* Reset Button */}
+                    <div style={{
+                        marginTop: '20px',
+                        textAlign: 'center'
+                    }}>
+                        <button
+                            onClick={() => {
+                                setCurrentMood('neutral');
+                                setMoodHistory([]);
+                            }}
+                            style={{
+                                backgroundColor: '#e2e8f0',
+                                color: '#4a5568',
+                                border: 'none',
+                                padding: '10px 30px',
+                                borderRadius: '50px',
+                                fontSize: '1rem',
+                                cursor: 'pointer',
+                                transition: 'all 0.3s ease',
+                                fontWeight: '600'
+                            }}
+                            onMouseEnter={(e) => {
+                                e.target.style.backgroundColor = '#cbd5e0';
+                                e.target.style.transform = 'scale(1.05)';
+                            }}
+                            onMouseLeave={(e) => {
+                                e.target.style.backgroundColor = '#e2e8f0';
+                                e.target.style.transform = 'scale(1)';
+                            }}
+                        >
+                            Reset All
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        // Render the app
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  background-color: #f5f5f5;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-container {
+  max-width: 1400px;
+  width: 100%;
+  margin: 2rem auto;
+  padding: 0 20px;
+  display: flex;
+  gap: 2rem;
+  align-items: flex-start;
+}
+
+.sidebar {
+  flex: 0 0 30%;
+  max-width: 30%;
+  position: sticky;
+  top: 80px;
+}
+
+.content {
+  flex: 0 0 70%;
+  max-width: 70%;
+  min-width: 0; /* Prevents overflow */
+}
+
+.results-info {
+  margin-bottom: 1rem;
+  padding: 0 1rem;
+  color: #7f8c8d;
+  font-size: 0.95rem;
+}
+
+/* Responsive design */
+@media (max-width: 1024px) {
+  .sidebar {
+    flex: 0 0 35%;
+    max-width: 35%;
+  }
+  
+  .content {
+    flex: 0 0 65%;
+    max-width: 65%;
+  }
+}
+
+@media (max-width: 768px) {
+  .main-container {
+    flex-direction: column;
+    padding: 0 15px;
+    gap: 1.5rem;
+  }
+  
+  .sidebar {
+    flex: auto;
+    max-width: 100%;
+    position: static;
+    width: 100%;
+  }
+  
+  .content {
+    flex: auto;
+    max-width: 100%;
+    width: 100%;
+  }
+  
+  .results-info {
+    padding: 0;
+  }
+}

@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Folder Architect - File Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .section h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        input, button {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        input {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+        }
+        
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        
+        .btn-success {
+            background: #28a745;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .btn-info {
+            background: #17a2b8;
+        }
+        
+        .items-list {
+            margin-top: 15px;
+        }
+        
+        .item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+        }
+        
+        .item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .item-icon {
+            font-size: 24px;
+        }
+        
+        .item-name {
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .item-size {
+            font-size: 12px;
+            color: #666;
+            margin-left: 10px;
+        }
+        
+        .item-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .item-actions button {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .clipboard-info {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📁 Folder Architect</h1>
+            <p>Advanced File Management System with Cut/Copy/Paste</p>
+        </div>
+        
+        <div class="content">
+            <div class="section">
+                <h3>📂 Folder Operations</h3>
+                <div class="input-group">
+                    <input type="text" id="folderName" placeholder="Enter folder name" value="myfolder">
+                    <button onclick="createFolder()">Create Folder</button>
+                    <button onclick="retrieveData()" id="retrieveBtn">Retrieve Data (3 sec delay)</button>
+                </div>
+                <div class="input-group">
+                    <input type="text" id="currentFolder" placeholder="Current folder" value="myfolder" readonly>
+                    <button onclick="loadFolderContents()">Load Contents</button>
+                    <button onclick="pasteHere()" class="btn-success">📋 Paste Here</button>
+                    <button onclick="checkClipboard()" class="btn-info">Check Clipboard</button>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>📄 Upload File</h3>
+                <div class="input-group">
+                    <input type="file" id="fileUpload">
+                    <button onclick="uploadFile()">Upload File</button>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>📋 Folder Contents</h3>
+                <div id="folderContents" class="items-list">
+                    <div id="itemsList">Click "Load Contents" to view items</div>
+                </div>
+            </div>
+            
+            <div id="clipboardStatus" class="clipboard-info" style="display:none;"></div>
+            <div id="status" class="status"></div>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = '/api';
+        let currentFolder = 'myfolder';
+        let selectedItem = null;
+        
+        async function createFolder() {
+            const folderName = document.getElementById('folderName').value;
+            if (!folderName) {
+                showStatus('Please enter a folder name', 'error');
+                return;
+            }
+            
+            showStatus('Creating folder...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/create-folder/${folderName}`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus(data.message, 'success');
+                    document.getElementById('currentFolder').value = folderName;
+                    currentFolder = folderName;
+                    loadFolderContents();
+                } else {
+                    showStatus(data.error || data.message, 'error');
+                }
+            } catch (error) {
+                showStatus('Error creating folder: ' + error.message, 'error');
+            }
+        }
+        
+        async function retrieveData() {
+            const folderName = document.getElementById('currentFolder').value;
+            const retrieveBtn = document.getElementById('retrieveBtn');
+            
+            retrieveBtn.disabled = true;
+            retrieveBtn.innerHTML = '<span class="loading"></span> Retrieving...';
+            
+            showStatus('Retrieving data. Please wait a few seconds...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/retrieve/${folderName}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const itemCount = data.data.items ? data.data.items.length : 0;
+                    showStatus(`✅ Data retrieved after 3 seconds! Found ${itemCount} item(s)`, 'success');
+                    if (data.data.items) {
+                        displayItems(data.data.items);
+                    }
+                } else {
+                    showStatus(data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Error retrieving data: ' + error.message, 'error');
+            } finally {
+                retrieveBtn.disabled = false;
+                retrieveBtn.innerHTML = 'Retrieve Data (3 sec delay)';
+            }
+        }
+        
+        async function loadFolderContents() {
+            const folderName = document.getElementById('currentFolder').value;
+            currentFolder = folderName;
+            
+            showStatus('Loading folder contents...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/folder/${folderName}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    displayItems(data.data.items);
+                    showStatus(`Loaded ${data.data.items.length} item(s)`, 'success');
+                } else if (response.status === 404) {
+                    showStatus('Folder not found. Create it first!', 'error');
+                    document.getElementById('itemsList').innerHTML = '<p style="color: #666;">📁 Folder not found. Create one first!</p>';
+                }
+            } catch (error) {
+                showStatus('Error loading folder contents: ' + error.message, 'error');
+            }
+        }
+        
+        function displayItems(items) {
+            const itemsList = document.getElementById('itemsList');
+            if (!items || items.length === 0) {
+                itemsList.innerHTML = '<p style="color: #666;">📁 Folder is empty</p>';
+                return;
+            }
+            
+            itemsList.innerHTML = items.map(item => `
+                <div class="item">
+                    <div class="item-info">
+                        <span class="item-icon">${item.type === 'folder' ? '📁' : '📄'}</span>
+                        <div>
+                            <div class="item-name">${escapeHtml(item.name)}</div>
+                            <div class="item-size">${formatSize(item.size)} • ${new Date(item.modified).toLocaleString()}</div>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button onclick="copyItem('${escapeHtml(item.name)}')">Copy</button>
+                        <button onclick="cutItem('${escapeHtml(item.name)}')">Cut</button>
+                        <button onclick="deleteItem('${escapeHtml(item.name)}')" class="btn-danger">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        async function copyItem(itemName) {
+            try {
+                const response = await fetch(`${API_BASE}/operation/copy`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sourceFolder: currentFolder,
+                        itemName: itemName
+                    })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus(`📋 Copied "${itemName}" to clipboard. Navigate to another folder and click "Paste Here"`, 'success');
+                    selectedItem = { name: itemName, operation: 'copy' };
+                } else {
+                    showStatus(data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Error copying item: ' + error.message, 'error');
+            }
+        }
+        
+        async function cutItem(itemName) {
+            try {
+                const response = await fetch(`${API_BASE}/operation/cut`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sourceFolder: currentFolder,
+                        itemName: itemName
+                    })
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus(`✂️ Cut "${itemName}" to clipboard. Navigate to another folder and click "Paste Here"`, 'success');
+                    selectedItem = { name: itemName, operation: 'cut' };
+                } else {
+                    showStatus(data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Error cutting item: ' + error.message, 'error');
+            }
+        }
+        
+        async function pasteHere() {
+            if (!selectedItem) {
+                showStatus('No item selected. Copy or cut an item first!', 'error');
+                return;
+            }
+            
+            showStatus('Pasting item...', 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/paste/${currentFolder}`, {
+                    method: 'POST'
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus(data.message, 'success');
+                    selectedItem = null;
+                    loadFolderContents();
+                } else {
+                    showStatus(data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Error pasting item: ' + error.message, 'error');
+            }
+        }
+        
+        async function deleteItem(itemName) {
+            if (!confirm(`Are you sure you want to delete "${itemName}"?`)) return;
+            
+            try {
+                const response = await fetch(`${API_BASE}/file/${currentFolder}/${itemName}`, {
+                    method: 'DELETE'
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus(data.message, 'success');
+                    loadFolderContents();
+                } else {
+                    showStatus(data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Error deleting item: ' + error.message, 'error');
+            }
+        }
+        
+        async function uploadFile() {
+            const fileInput = document.getElementById('fileUpload');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showStatus('Please select a file to upload', 'error');
+                return;
+            }
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            showStatus(`Uploading ${file.name}...`, 'info');
+            
+            try {
+                const response = await fetch(`${API_BASE}/upload/${currentFolder}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.success) {
+                    showStatus(data.message, 'success');
+                    fileInput.value = '';
+                    loadFolderContents();
+                } else {
+                    showStatus(data.error, 'error');
+                }
+            } catch (error) {
+                showStatus('Error uploading file: ' + error.message, 'error');
+            }
+        }
+        
+        async function checkClipboard() {
+            try {
+                const response = await fetch(`${API_BASE}/clipboard/status`);
+                const data = await response.json();
+                
+                if (data.success && data.data.hasData) {
+                    const clipboardDiv = document.getElementById('clipboardStatus');
+                    clipboardDiv.style.display = 'block';
+                    clipboardDiv.innerHTML = `
+                        <strong>📋 Clipboard Status:</strong><br>
+                        Type: ${data.data.type}<br>
+                        Item: ${data.data.item}<br>
+                        Expires in: ${Math.floor(data.data.expiresIn / 1000)} seconds
+                    `;
+                    setTimeout(() => {
+                        clipboardDiv.style.display = 'none';
+                    }, 5000);
+                } else {
+                    showStatus('Clipboard is empty', 'info');
+                }
+            } catch (error) {
+                showStatus('Error checking clipboard: ' + error.message, 'error');
+            }
+        }
+        
+        function formatSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${type}`;
+            statusDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                statusDiv.style.opacity = '0';
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                    statusDiv.style.opacity = '1';
+                }, 300);
+            }, 4000);
+        }
+        
+        // Load initial folder contents
+        loadFolderContents();
+    </script>
+</body>
+</html>
